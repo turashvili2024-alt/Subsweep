@@ -1,0 +1,42 @@
+name: Build APK (script)
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Check setup
+        run: |
+          npm install
+          npm run check:setup
+
+      - name: Build APK with the build script
+        run: npm run build:apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SubSweep-debug-apk
+          path: SubSweep-debug.apk
+          if-no-files-found: error
